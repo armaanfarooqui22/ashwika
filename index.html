@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.configurable && typeof desc.get === 'function' && !desc.set) {
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: desc.enumerable,
+              get: desc.get,
+              set: function () {},
+            });
+          }
+        } catch (e) {}
+        window.addEventListener(
+          'error',
+          function (event) {
+            var isExt =
+              (event.filename && event.filename.indexOf('chrome-extension://') === 0) ||
+              (event.error &&
+                typeof event.error.stack === 'string' &&
+                event.error.stack.indexOf('chrome-extension://') !== -1);
+            if (isExt) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>Ashwika Group &amp; Zen Entertainment | Creating Stories. Powering Experiences.</title>
+    <meta
+      name="description"
+      content="Ashwika Interlink (OPC) Pvt. Ltd. and Zen Entertainment — featuring the Ashwika Showreel, Paaneri showcase, film, television, OTT, music, theatre, live events, advertising, promotion, and production services in Mumbai."
+    />
+    <meta property="og:title" content="Ashwika Group &amp; Zen Entertainment" />
+    <meta
+      property="og:description"
+      content="Creating stories and powering live, broadcast, digital, and brand experiences across Ashwika Group and Zen Entertainment."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050914] text-slate-100 antialiased selection:bg-[#E8B04A]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

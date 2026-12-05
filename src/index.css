@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-hub-display {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+}
+
+.font-hub-sans {
+  font-family: "Plus Jakarta Sans", "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+.font-zen-display {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+}
+
+.font-zen-sans {
+  font-family: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+.film-grain {
+  background-image: radial-gradient(#ffffff14 1px, #0000 0);
+  background-size: 3px 3px;
+}
+
+.film-strip-sprockets-x {
+  background-image: repeating-linear-gradient(90deg, #ffffff24 0 10px, #0000 10px 22px);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  width: max-content;
+  animation: 34s linear infinite marquee-scroll;
+  display: flex;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+}
