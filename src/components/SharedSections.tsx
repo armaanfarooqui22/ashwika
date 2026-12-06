@@ -31,6 +31,7 @@ import {
   getYouTubeEmbedUrl,
   isInstagramUrl,
 } from './VideoShowcases';
+import { assetUrl } from '../utils/assets';
 
 export function useTenantSeo(tenantId: TenantId) {
   useEffect(() => {
@@ -226,7 +227,7 @@ export function ClientBadge({
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <span className="inline-flex items-center justify-center rounded bg-[#F7F8FA] px-1.5 py-0.5 shrink-0">
         <img
-          src={client.logo}
+          src={assetUrl(client.logo)}
           alt={client.name}
           referrerPolicy="no-referrer"
           className={`${compact ? 'h-4 max-w-[52px]' : 'h-5 max-w-[68px]'} w-auto object-contain block`}
@@ -255,7 +256,7 @@ export function ClientsGrid({
         >
           <div className="w-full h-20 rounded-lg bg-[#F7F8FA] px-4 py-3 flex items-center justify-center">
             <img
-              src={client.logo}
+              src={assetUrl(client.logo)}
               alt={client.name}
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -366,7 +367,7 @@ export function LightboxModal({
         ) : (
           <div className="rounded-xl bg-[#040710] border border-white/10 p-2">
             <img
-              src={item.image}
+              src={assetUrl(item.image)}
               alt={item.title}
               referrerPolicy="no-referrer"
               className="w-full max-h-[62vh] object-contain block mx-auto rounded-lg"

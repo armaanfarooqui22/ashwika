@@ -35,6 +35,7 @@ import {
   WHY_CHOOSE_US,
   ZEN_HERO_SLIDES,
 } from '../data/content';
+import { assetUrl } from '../utils/assets';
 
 export default function ZenEntertainmentPage() {
   useTenantSeo('zen');
@@ -204,7 +205,7 @@ export default function ZenEntertainmentPage() {
                 <div className="lg:col-span-5">
                   <div className="rounded-2xl border border-white/12 bg-[#0B0B12] p-3">
                     <img
-                      src={activeHero.image}
+                      src={assetUrl(activeHero.image)}
                       alt={activeHero.headline}
                       referrerPolicy="no-referrer"
                       className="w-full h-auto object-contain block rounded-xl"
@@ -247,7 +248,7 @@ export default function ZenEntertainmentPage() {
                 <span className="inline-flex items-center gap-3">
                   <span className="inline-flex items-center justify-center rounded-md bg-[#F7F8FA] px-2 py-1">
                     <img
-                      src={client.logo}
+                      src={assetUrl(client.logo)}
                       alt={client.name}
                       referrerPolicy="no-referrer"
                       className="h-7 w-auto max-w-[84px] object-contain block"
@@ -271,7 +272,7 @@ export default function ZenEntertainmentPage() {
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-white/12 bg-[#0B0B12] p-3">
                 <img
-                  src="/backdrops/reel-2.png"
+                  src={assetUrl('/backdrops/reel-2.png')}
                   alt="ASHWIKA INTERLINK (OPC) PVT. LTD. — Marketed by Zen Entertainment"
                   referrerPolicy="no-referrer"
                   className="w-full h-auto object-contain block rounded-xl"
@@ -354,7 +355,7 @@ export default function ZenEntertainmentPage() {
               </p>
               <div className="rounded-2xl border border-white/12 bg-[#0B0B12] p-3 space-y-3">
                 <img
-                  src={activeService.image}
+                  src={assetUrl(activeService.image)}
                   alt={activeService.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-auto object-contain block rounded-xl"
@@ -460,7 +461,7 @@ export default function ZenEntertainmentPage() {
                     className="block w-full p-3 bg-[#06060C] rounded-t-2xl cursor-pointer"
                   >
                     <img
-                      src={item.image}
+                      src={assetUrl(item.image)}
                       alt={item.title}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -597,7 +598,7 @@ export default function ZenEntertainmentPage() {
                 >
                   <div className="bg-[#06060C] p-3">
                     <img
-                      src={member.image}
+                      src={assetUrl(member.image)}
                       alt={member.name}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -663,7 +664,7 @@ export default function ZenEntertainmentPage() {
                     className="block w-full p-2.5 cursor-pointer"
                   >
                     <img
-                      src={item.image}
+                      src={assetUrl(item.image)}
                       alt={item.title}
                       loading="lazy"
                       referrerPolicy="no-referrer"

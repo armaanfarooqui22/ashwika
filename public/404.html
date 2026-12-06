@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ashwika Group &amp; Zen Entertainment</title>
+    <script>
+      (function () {
+        var known = ['zen', 'event', 'ad', 'promotion', 'services', 'sites'];
+        var segments = window.location.pathname.split('/').filter(Boolean);
+        var base = '';
+        var routeParts = segments;
+        if (segments.length > 0 && known.indexOf(segments[0].toLowerCase()) === -1) {
+          base = '/' + segments[0];
+          routeParts = segments.slice(1);
+        }
+        var targetRoute = '/' + routeParts.join('/');
+        var search = window.location.search ? '&' + window.location.search.slice(1) : '';
+        var redirect =
+          window.location.origin +
+          base +
+          '/?__route=' +
+          encodeURIComponent(targetRoute) +
+          search +
+          window.location.hash;
+        window.location.replace(redirect);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

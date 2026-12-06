@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { COMPANY_META } from '../data/content';
+import { assetUrl } from '../utils/assets';
 
 interface AshwikaLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -30,7 +31,7 @@ export function AshwikaLogo({
     <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
       {!imgError ? (
         <img
-          src="/logo/ashwika-mark.png"
+          src={assetUrl('/logo/ashwika-mark.png')}
           alt="Ashwika Group"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
@@ -80,7 +81,7 @@ export function ZenLogo({
     <span className={`inline-flex flex-col items-start shrink-0 ${className}`}>
       {!imgError ? (
         <img
-          src="/logos/zen-logo-exact.png"
+          src={assetUrl('/logos/zen-logo-exact.png')}
           alt="Zen Entertainment"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}

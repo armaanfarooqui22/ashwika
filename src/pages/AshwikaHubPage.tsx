@@ -59,6 +59,7 @@ import {
   TEAM_MEMBERS,
 } from '../data/content';
 import { DIVISION_IDS, TENANTS } from '../data/tenants';
+import { assetUrl } from '../utils/assets';
 
 const ECOSYSTEM_ICONS = [
   Film,
@@ -517,7 +518,7 @@ export default function AshwikaHubPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                       <div className="rounded-2xl border border-white/12 bg-[#0A1122] p-3 space-y-2.5">
                         <img
-                          src="/tv-ott/planet-marathi-standup-comedy-show.png"
+                          src={assetUrl('/tv-ott/planet-marathi-standup-comedy-show.png')}
                           alt="Planet Marathi — Stand-Up Comedy Show"
                           referrerPolicy="no-referrer"
                           className="w-full h-auto object-contain block rounded-xl"
@@ -526,7 +527,7 @@ export default function AshwikaHubPage() {
                       </div>
                       <div className="rounded-2xl border border-white/12 bg-[#0A1122] p-3 space-y-2.5">
                         <img
-                          src="/tv-ott/sun-marathi-hou-de-charcha.png"
+                          src={assetUrl('/tv-ott/sun-marathi-hou-de-charcha.png')}
                           alt="Sun Marathi — Hou De Charcha"
                           referrerPolicy="no-referrer"
                           className="w-full h-auto object-contain block rounded-xl"
@@ -540,7 +541,7 @@ export default function AshwikaHubPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                       <div className="rounded-2xl border border-white/12 bg-[#0A1122] p-3 space-y-2.5">
                         <img
-                          src="/festival-csmpaf/csmpaf-crowd.png"
+                          src={assetUrl('/festival-csmpaf/csmpaf-crowd.png')}
                           alt="Chhatrapati Shivaji Maharaj Park Art Festival"
                           referrerPolicy="no-referrer"
                           className="w-full h-auto object-contain block rounded-xl"
@@ -549,7 +550,7 @@ export default function AshwikaHubPage() {
                       </div>
                       <div className="rounded-2xl border border-white/12 bg-[#0A1122] p-3 space-y-2.5">
                         <img
-                          src="/concerts/gazaliyat.png"
+                          src={assetUrl('/concerts/gazaliyat.png')}
                           alt="Gazaliyat Live Musical Concert"
                           referrerPolicy="no-referrer"
                           className="w-full h-auto object-contain block rounded-xl"
@@ -578,7 +579,7 @@ export default function AshwikaHubPage() {
                           className="text-left rounded-xl border border-white/12 bg-[#0A1122] p-2.5 space-y-2 hover:border-[#0B93D8]/60 transition-colors cursor-pointer"
                         >
                           <img
-                            src={work.image}
+                            src={assetUrl(work.image)}
                             alt={work.title}
                             referrerPolicy="no-referrer"
                             className="w-full h-auto object-contain block rounded-lg"
@@ -607,7 +608,7 @@ export default function AshwikaHubPage() {
                           >
                             <div className="w-full rounded-md bg-[#F7F8FA] p-2 flex items-center justify-center">
                               <img
-                                src={client.logo}
+                                src={assetUrl(client.logo)}
                                 alt={client.name}
                                 referrerPolicy="no-referrer"
                                 className="max-h-10 w-auto max-w-full object-contain block"
@@ -625,7 +626,7 @@ export default function AshwikaHubPage() {
                   {activeDivision.id === 'services' && (
                     <div className="rounded-2xl border border-white/12 bg-[#0A1122] p-3 space-y-2.5">
                       <img
-                        src="/tv-ott/sun-marathi-set-of-show.png"
+                        src={assetUrl('/tv-ott/sun-marathi-set-of-show.png')}
                         alt="Set of Show — Sun Marathi"
                         referrerPolicy="no-referrer"
                         className="w-full h-auto object-contain block rounded-xl"
@@ -852,7 +853,7 @@ export default function AshwikaHubPage() {
                     className="block w-full p-3 bg-[#060C1A] rounded-t-2xl cursor-pointer"
                   >
                     <img
-                      src={item.image}
+                      src={assetUrl(item.image)}
                       alt={item.title}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -970,7 +971,7 @@ export default function AshwikaHubPage() {
                 >
                   <div className="bg-[#060C1A] p-3">
                     <img
-                      src={member.image}
+                      src={assetUrl(member.image)}
                       alt={member.name}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -1037,7 +1038,7 @@ export default function AshwikaHubPage() {
                       className="block w-full p-2 cursor-pointer"
                     >
                       <img
-                        src={item.image}
+                        src={assetUrl(item.image)}
                         alt={item.title}
                         loading="lazy"
                         referrerPolicy="no-referrer"

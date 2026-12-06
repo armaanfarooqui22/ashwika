@@ -7,6 +7,7 @@ import {
   type VideoReelItem,
 } from '../data/content';
 import { ClientBadge } from './SharedSections';
+import { assetUrl } from '../utils/assets';
 
 export function isInstagramUrl(url: string): boolean {
   try {
@@ -162,7 +163,7 @@ export function AshwikaTopShowreel({
             }`}
           >
             <img
-              src={active.poster}
+              src={assetUrl(active.poster)}
               alt={active.title}
               referrerPolicy="no-referrer"
               className={`${
@@ -260,7 +261,7 @@ export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSecti
 
               <div className="inline-flex items-center rounded-xl bg-[#F7F8FA] px-5 py-3.5 border border-white/15">
                 <img
-                  src="/clients/paaneri.png"
+                  src={assetUrl('/clients/paaneri.png')}
                   alt="Paaneri — Sarees & Bridal Wear"
                   referrerPolicy="no-referrer"
                   className="h-12 sm:h-14 w-auto object-contain block"
@@ -343,7 +344,7 @@ export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSecti
                   className="group relative flex-1 min-h-[260px] w-full aspect-video rounded-xl bg-[#F7F8FA] border border-white/10 overflow-hidden flex items-center justify-center p-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8B04A]"
                 >
                   <img
-                    src="/clients/paaneri.png"
+                    src={assetUrl('/clients/paaneri.png')}
                     alt="Paaneri — Sarees & Bridal Wear"
                     referrerPolicy="no-referrer"
                     className="max-h-40 w-auto max-w-full object-contain block"
@@ -437,7 +438,7 @@ export function VideoHighlightGrid({
                   }`}
                 >
                   <img
-                    src={video.poster}
+                    src={assetUrl(video.poster)}
                     alt={video.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
@@ -546,7 +547,7 @@ export function SunMarathiFeaturedPlayer({ className = '' }: SunMarathiFeaturedP
           className="group relative block w-full rounded-xl bg-[#050812] border border-white/10 overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8B04A]"
         >
           <img
-            src="/tv-ott/sun-marathi-hou-de-charcha.png"
+            src={assetUrl('/tv-ott/sun-marathi-hou-de-charcha.png')}
             alt="Hou De Charcha — Sun Marathi"
             referrerPolicy="no-referrer"
             className="w-full max-h-[360px] object-contain block mx-auto p-2"

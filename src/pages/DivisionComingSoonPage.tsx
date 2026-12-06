@@ -15,6 +15,7 @@ import {
 import { PaaneriShowcaseSection } from '../components/VideoShowcases';
 import { AD_SHOWCASE, COMPANY_META, SHOWS_CATALOG } from '../data/content';
 import { TENANTS, type TenantId } from '../data/tenants';
+import { assetUrl } from '../utils/assets';
 
 interface DivisionComingSoonPageProps {
   tenantId: Exclude<TenantId, 'hub' | 'zen'>;
@@ -135,7 +136,7 @@ export default function DivisionComingSoonPage({ tenantId }: DivisionComingSoonP
                     className="text-left rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3 hover:border-white/25 transition-colors cursor-pointer"
                   >
                     <img
-                      src={work.image}
+                      src={assetUrl(work.image)}
                       alt={work.title}
                       referrerPolicy="no-referrer"
                       className="w-full h-auto object-contain block rounded-xl"
@@ -166,7 +167,7 @@ export default function DivisionComingSoonPage({ tenantId }: DivisionComingSoonP
                     className="text-left rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3 hover:border-white/25 transition-colors cursor-pointer"
                   >
                     <img
-                      src={item.image}
+                      src={assetUrl(item.image)}
                       alt={item.title}
                       referrerPolicy="no-referrer"
                       className="w-full h-auto object-contain block rounded-xl"

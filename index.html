@@ -31,6 +31,19 @@
           },
           true
         );
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var redirectedRoute = params.get('__route');
+          if (redirectedRoute) {
+            params.delete('__route');
+            var baseDir = window.location.pathname.replace(/\/$/, '');
+            var cleanRoute = redirectedRoute.startsWith('/') ? redirectedRoute : '/' + redirectedRoute;
+            var remainingQuery = params.toString();
+            var finalUrl =
+              baseDir + cleanRoute + (remainingQuery ? '?' + remainingQuery : '') + window.location.hash;
+            window.history.replaceState(null, '', finalUrl);
+          }
+        } catch (e) {}
       })();
     </script>
     <title>Ashwika Group &amp; Zen Entertainment | Creating Stories. Powering Experiences.</title>

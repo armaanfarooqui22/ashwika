@@ -5,6 +5,7 @@ import AshwikaHubPage from './pages/AshwikaHubPage';
 import ZenEntertainmentPage from './pages/ZenEntertainmentPage';
 import DivisionComingSoonPage from './pages/DivisionComingSoonPage';
 import { isValidTenant, type TenantId } from './data/tenants';
+import { getAppBasePath } from './utils/assets';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -46,9 +47,11 @@ function SiteParamRoute() {
 }
 
 export default function App() {
+  const basename = getAppBasePath();
+
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <ScrollManager />
         <Routes>
           <Route path="/" element={<AshwikaHubPage />} />
