@@ -215,6 +215,16 @@ export interface VideoReelItem {
  */
 export const ASHWIKA_SHOWREEL_VIDEOS: VideoReelItem[] = [
   {
+    id: 'vid-ashwika-showreel',
+    title: 'Ashwika Group — Official Showreel',
+    subtitle:
+      'Official showreel showcasing Ashwika Group & Zen Entertainment across film, TV, OTT, live events, and brand campaigns.',
+    category: 'Official Showreel',
+    videoUrl: 'https://youtu.be/5G70uYXqFjc',
+    poster: '/backdrops/studio-lens.png',
+    badgeText: 'Ashwika Group',
+  },
+  {
     id: 'vid-sun-marathi',
     title: 'Hou De Charcha — Sun Marathi',
     subtitle: 'Official broadcast show promo produced for Sun Marathi.',
@@ -302,9 +312,9 @@ export const PAANERI_VIDEO_ITEM: VideoReelItem = {
 };
 
 export const ALL_VIDEO_HIGHLIGHTS: VideoReelItem[] = [
-  ...ASHWIKA_SHOWREEL_VIDEOS.slice(0, 7),
+  ...ASHWIKA_SHOWREEL_VIDEOS.slice(1, 8),
   PAANERI_VIDEO_ITEM,
-  ASHWIKA_SHOWREEL_VIDEOS[7],
+  ASHWIKA_SHOWREEL_VIDEOS[8],
 ];
 
 export const AD_SHOWCASE = {

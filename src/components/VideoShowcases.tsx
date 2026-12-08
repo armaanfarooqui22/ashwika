@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, ExternalLink, Film, Play, Tv } from 'lucide-react';
+import {
+  ArrowRight,
+  ExternalLink,
+  Film,
+  Pause,
+  Play,
+  Tv,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import {
   ASHWIKA_SHOWREEL_VIDEOS,
   PAANERI_VIDEO_ITEM,
@@ -22,7 +31,28 @@ export function getVideoPlatformLabel(url: string): 'Instagram' | 'YouTube' {
   return isInstagramUrl(url) ? 'Instagram' : 'YouTube';
 }
 
-export function getYouTubeEmbedUrl(url: string): string | null {
+export function extractYouTubeId(url: string): string | null {
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (host.includes('youtu.be')) {
+      return parsed.pathname.replace(/^\/+/, '').split('/')[0] || null;
+    }
+    if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/')) {
+      return parsed.pathname.split('/')[2] || null;
+    }
+    if (host.includes('youtube.com')) {
+      return parsed.searchParams.get('v') || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function getYouTubeEmbedUrl(url: string, autoplay = true): string | null {
   const trimmed = url.trim();
   if (!trimmed) return null;
   try {
@@ -37,24 +67,158 @@ export function getYouTubeEmbedUrl(url: string): string | null {
       return null;
     }
 
-    let videoId = '';
-    if (host.includes('youtu.be')) {
-      videoId = parsed.pathname.replace(/^\/+/, '').split('/')[0] || '';
-    } else if (
-      parsed.pathname.startsWith('/embed/') ||
-      parsed.pathname.startsWith('/shorts/')
-    ) {
-      videoId = parsed.pathname.split('/')[2] || '';
-    } else {
-      videoId = parsed.searchParams.get('v') || '';
-    }
+    const videoId = extractYouTubeId(trimmed);
     if (videoId) {
-      return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      return `https://www.youtube.com/embed/${videoId}?autoplay=${autoplay ? 1 : 0}&rel=0&modestbranding=1`;
     }
   } catch {
     return null;
   }
   return trimmed;
+}
+
+interface CleanShowreelPlayerProps {
+  videoUrl: string;
+  title: string;
+  poster: string;
+  accentColor: string;
+}
+
+function CleanShowreelPlayer({
+  videoUrl,
+  title,
+  poster,
+  accentColor,
+}: CleanShowreelPlayerProps) {
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+
+  const videoId = extractYouTubeId(videoUrl);
+  if (!videoId) return null;
+
+  const params = new URLSearchParams({
+    autoplay: '1',
+    mute: isMuted ? '1' : '0',
+    loop: '1',
+    playlist: videoId,
+    controls: '0',
+    modestbranding: '1',
+    rel: '0',
+    iv_load_policy: '3',
+    fs: '0',
+    disablekb: '1',
+    playsinline: '1',
+  });
+  const embedSrc = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+
+  return (
+    <div className="relative w-full aspect-video rounded-xl bg-[#050812] overflow-hidden border border-white/10">
+      {/* Direct YouTube Embed — clips top channel title bar & bottom watermark off-frame */}
+      {isPlaying && (
+        <iframe
+          key={`${videoId}-${isMuted ? 'muted' : 'sound'}`}
+          src={embedSrc}
+          title={title}
+          onLoad={() => setIframeLoaded(true)}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="pointer-events-none absolute -top-[68px] left-0 w-full h-[calc(100%+136px)] border-0"
+        />
+      )}
+
+      {/* Clean Studio Poster shown while paused or during initial iframe load */}
+      {(!isPlaying || !iframeLoaded) && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#050812]">
+          <img
+            src={assetUrl(poster)}
+            alt={title}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25" />
+          {!isPlaying && (
+            <button
+              type="button"
+              onClick={() => {
+                setIframeLoaded(false);
+                setIsPlaying(true);
+              }}
+              aria-label={`Play ${title}`}
+              className="group absolute inset-0 flex flex-col items-center justify-center gap-3 cursor-pointer focus-visible:outline-none"
+            >
+              <span
+                className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full text-white shadow-2xl transition-transform duration-200 group-hover:scale-105"
+                style={{ backgroundColor: accentColor }}
+              >
+                <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" aria-hidden="true" />
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-white tracking-wide">
+                Play Ashwika Showreel
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Subtle Bottom Cinema Control Bar — Zero YouTube Channel Branding */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="pointer-events-none">
+          <p className="text-sm sm:text-base font-semibold text-white leading-snug">{title}</p>
+          <p className="text-xs text-slate-300 hidden sm:block">
+            Ashwika Interlink (OPC) Pvt. Ltd. · Zen Entertainment
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (!isPlaying) setIframeLoaded(false);
+              setIsPlaying((prev) => !prev);
+            }}
+            aria-label={isPlaying ? 'Pause showreel' : 'Play showreel'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/75 backdrop-blur-md px-3 py-2 text-xs font-semibold text-white hover:bg-black/95 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {isPlaying ? (
+              <>
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Play</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIframeLoaded(false);
+              setIsPlaying(true);
+              setIsMuted((prev) => !prev);
+            }}
+            aria-label={isMuted ? 'Unmute showreel' : 'Mute showreel'}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B93D8] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0B93D8]/90 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {isMuted ? (
+              <>
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Unmute</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sound On</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 interface AshwikaTopShowreelProps {
@@ -70,18 +234,26 @@ export function AshwikaTopShowreel({
   kickerText = 'Ashwika Showreel',
 }: AshwikaTopShowreelProps) {
   const [activeId, setActiveId] = useState(ASHWIKA_SHOWREEL_VIDEOS[0]?.id ?? '');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [shouldAutoplay, setShouldAutoplay] = useState(true);
 
   const active =
     ASHWIKA_SHOWREEL_VIDEOS.find((v) => v.id === activeId) ?? ASHWIKA_SHOWREEL_VIDEOS[0];
 
   if (!active) return null;
 
-  const embedUrl = getYouTubeEmbedUrl(active.videoUrl);
+  const isBrandShowreel = active.id === 'vid-ashwika-showreel';
+  const embedUrl = getYouTubeEmbedUrl(active.videoUrl, shouldAutoplay);
 
   const handleSelect = (item: VideoReelItem) => {
     setActiveId(item.id);
-    setIsPlaying(false);
+    if (isInstagramUrl(item.videoUrl)) {
+      setIsPlaying(false);
+      setShouldAutoplay(false);
+    } else {
+      setIsPlaying(true);
+      setShouldAutoplay(true);
+    }
   };
 
   return (
@@ -102,20 +274,29 @@ export function AshwikaTopShowreel({
           ) : active.badgeText ? (
             <span className="text-xs font-medium text-slate-300">{active.badgeText}</span>
           ) : null}
-          <a
-            href={active.videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#38BDF8] hover:text-white transition-colors whitespace-nowrap"
-          >
-            <span>{getVideoPlatformLabel(active.videoUrl)}</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          {!isBrandShowreel && (
+            <a
+              href={active.videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#38BDF8] hover:text-white transition-colors whitespace-nowrap"
+            >
+              <span>{getVideoPlatformLabel(active.videoUrl)}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
 
       {/* Main Widescreen Cinema Viewport */}
-      {isPlaying && embedUrl ? (
+      {isBrandShowreel ? (
+        <CleanShowreelPlayer
+          videoUrl={active.videoUrl}
+          title={active.title}
+          poster={active.poster}
+          accentColor={accentColor}
+        />
+      ) : isPlaying && embedUrl ? (
         isInstagramUrl(active.videoUrl) ? (
           <div className="relative w-full rounded-xl bg-[#050812] border border-white/10 py-4 px-3 flex flex-col items-center justify-center gap-3">
             <div className="w-full max-w-[380px] h-[540px] rounded-xl overflow-hidden bg-white">
@@ -144,7 +325,8 @@ export function AshwikaTopShowreel({
               key={active.id}
               src={embedUrl}
               title={active.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
               className="h-full w-full border-0"
             />
@@ -153,7 +335,10 @@ export function AshwikaTopShowreel({
       ) : (
         <button
           type="button"
-          onClick={() => setIsPlaying(true)}
+          onClick={() => {
+            setShouldAutoplay(true);
+            setIsPlaying(true);
+          }}
           aria-label={`Play ${active.title} in Ashwika Showreel`}
           className="group relative block w-full aspect-video rounded-xl bg-[#050812] border border-white/10 overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
         >
@@ -200,7 +385,7 @@ export function AshwikaTopShowreel({
       )}
 
       {/* Showreel Chapter Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 pt-1">
         {ASHWIKA_SHOWREEL_VIDEOS.map((item, idx) => {
           const isActive = item.id === active.id;
           return (
@@ -331,7 +516,8 @@ export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSecti
                   <iframe
                     src={embedUrl}
                     title={PAANERI_VIDEO_ITEM.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                     className="h-full w-full border-0"
                   />
@@ -419,7 +605,8 @@ export function VideoHighlightGrid({
                   <iframe
                     src={embedUrl}
                     title={video.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                     className="h-full w-full border-0"
                   />
@@ -534,7 +721,8 @@ export function SunMarathiFeaturedPlayer({ className = '' }: SunMarathiFeaturedP
           <iframe
             src={embedUrl}
             title="Hou De Charcha — Sun Marathi"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
             className="h-full w-full border-0"
           />
