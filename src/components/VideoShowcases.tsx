@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type MutableRefObject } from 'react';
 import {
   ArrowRight,
   ExternalLink,
@@ -69,7 +69,14 @@ export function getYouTubeEmbedUrl(url: string, autoplay = true): string | null 
 
     const videoId = extractYouTubeId(trimmed);
     if (videoId) {
-      return `https://www.youtube.com/embed/${videoId}?autoplay=${autoplay ? 1 : 0}&rel=0&modestbranding=1`;
+      const params = new URLSearchParams({
+        autoplay: autoplay ? '1' : '0',
+        mute: autoplay ? '1' : '0',
+        playsinline: '1',
+        rel: '0',
+        modestbranding: '1',
+      });
+      return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
     }
   } catch {
     return null;
@@ -77,29 +84,74 @@ export function getYouTubeEmbedUrl(url: string, autoplay = true): string | null 
   return trimmed;
 }
 
+interface CleanPlayerHandle {
+  playWithSound: () => void;
+}
+
 interface CleanShowreelPlayerProps {
   videoUrl: string;
   title: string;
+  subtitleText?: string;
   poster: string;
   accentColor: string;
+  isLogoPoster?: boolean;
+  playLabel?: string;
+  initialPlaying?: boolean;
+  controlRef?: MutableRefObject<CleanPlayerHandle | null>;
+  compact?: boolean;
 }
 
 function CleanShowreelPlayer({
   videoUrl,
   title,
+  subtitleText = 'Ashwika Interlink (OPC) Pvt. Ltd. · Zen Entertainment',
   poster,
   accentColor,
+  isLogoPoster = false,
+  playLabel = 'Play Ashwika Showreel',
+  initialPlaying = true,
+  controlRef,
+  compact = false,
 }: CleanShowreelPlayerProps) {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [hasStarted, setHasStarted] = useState(initialPlaying);
+  const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [iframeLoaded, setIframeLoaded] = useState(false);
 
   const videoId = extractYouTubeId(videoUrl);
+
+  const sendCommand = (func: string, args: unknown[] = []) => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube.com',
+    );
+  };
+
+  if (controlRef) {
+    controlRef.current = {
+      playWithSound: () => {
+        if (!hasStarted) {
+          setIframeLoaded(false);
+          setHasStarted(true);
+          setIsPaused(false);
+          setIsMuted(true);
+          return;
+        }
+        sendCommand('unMute');
+        sendCommand('setVolume', [100]);
+        sendCommand('playVideo');
+        setIsMuted(false);
+        setIsPaused(false);
+      },
+    };
+  }
+
   if (!videoId) return null;
 
   const params = new URLSearchParams({
     autoplay: '1',
-    mute: isMuted ? '1' : '0',
+    mute: '1',
     loop: '1',
     playlist: videoId,
     controls: '0',
@@ -109,114 +161,187 @@ function CleanShowreelPlayer({
     fs: '0',
     disablekb: '1',
     playsinline: '1',
+    enablejsapi: '1',
   });
+  if (typeof window !== 'undefined' && window.location.origin.startsWith('http')) {
+    params.set('origin', window.location.origin);
+  }
   const embedSrc = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+
+  const handleTogglePlayPause = () => {
+    if (isPaused) {
+      sendCommand('playVideo');
+      setIsPaused(false);
+    } else {
+      sendCommand('pauseVideo');
+      setIsPaused(true);
+    }
+  };
+
+  const handleToggleMute = () => {
+    if (isMuted) {
+      sendCommand('unMute');
+      sendCommand('setVolume', [100]);
+      sendCommand('playVideo');
+      setIsMuted(false);
+      setIsPaused(false);
+    } else {
+      sendCommand('mute');
+      setIsMuted(true);
+    }
+  };
+
+  const buttonTextColor = accentColor.toUpperCase() === '#E8B04A' ? '#06060A' : '#FFFFFF';
 
   return (
     <div className="relative w-full aspect-video rounded-xl bg-[#050812] overflow-hidden border border-white/10">
-      {/* Direct YouTube Embed — clips top channel title bar & bottom watermark off-frame */}
-      {isPlaying && (
+      {/* Persistent YouTube Embed — starts muted (100% browser-safe autoplay) and clips channel bar off-frame */}
+      {hasStarted && (
         <iframe
-          key={`${videoId}-${isMuted ? 'muted' : 'sound'}`}
+          ref={iframeRef}
+          key={videoId}
           src={embedSrc}
           title={title}
-          onLoad={() => setIframeLoaded(true)}
+          onLoad={() => {
+            setIframeLoaded(true);
+            iframeRef.current?.contentWindow?.postMessage(
+              JSON.stringify({ event: 'listening' }),
+              'https://www.youtube.com',
+            );
+          }}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
           className="pointer-events-none absolute -top-[68px] left-0 w-full h-[calc(100%+136px)] border-0"
         />
       )}
 
-      {/* Clean Studio Poster shown while paused or during initial iframe load */}
-      {(!isPlaying || !iframeLoaded) && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#050812]">
+      {/* Clean Studio / Brand Poster shown before start or while iframe initializes */}
+      {(!hasStarted || !iframeLoaded) && (
+        <div
+          className={`absolute inset-0 z-10 flex flex-col items-center justify-center ${
+            isLogoPoster ? 'bg-[#F7F8FA] p-8 sm:p-10' : 'bg-[#050812]'
+          }`}
+        >
           <img
             src={assetUrl(poster)}
             alt={title}
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover opacity-55"
+            className={
+              isLogoPoster
+                ? compact
+                  ? 'max-h-24 w-auto max-w-full object-contain block'
+                  : 'max-h-40 w-auto max-w-full object-contain block'
+                : 'h-full w-full object-cover opacity-55'
+            }
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25" />
-          {!isPlaying && (
+          <div
+            className={`absolute inset-0 ${
+              isLogoPoster
+                ? 'bg-black/25'
+                : 'bg-gradient-to-t from-black/85 via-black/40 to-black/25'
+            }`}
+          />
+          {!hasStarted && (
             <button
               type="button"
               onClick={() => {
                 setIframeLoaded(false);
-                setIsPlaying(true);
+                setIsPaused(false);
+                setIsMuted(true);
+                setHasStarted(true);
               }}
               aria-label={`Play ${title}`}
-              className="group absolute inset-0 flex flex-col items-center justify-center gap-3 cursor-pointer focus-visible:outline-none"
+              className="group absolute inset-0 flex flex-col items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none"
             >
               <span
-                className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full text-white shadow-2xl transition-transform duration-200 group-hover:scale-105"
-                style={{ backgroundColor: accentColor }}
+                className={`flex items-center justify-center rounded-full shadow-2xl transition-transform duration-200 group-hover:scale-105 ${
+                  compact ? 'h-12 w-12' : 'h-16 w-16 sm:h-20 sm:w-20'
+                }`}
+                style={{
+                  backgroundColor: accentColor,
+                  color: buttonTextColor,
+                }}
               >
-                <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" aria-hidden="true" />
+                <Play
+                  className={
+                    compact
+                      ? 'h-5 w-5 fill-current ml-0.5'
+                      : 'h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1'
+                  }
+                  aria-hidden="true"
+                />
               </span>
-              <span className="text-xs sm:text-sm font-semibold text-white tracking-wide">
-                Play Ashwika Showreel
-              </span>
+              {!compact && (
+                <span className="rounded-md bg-black/75 px-3 py-1 text-xs sm:text-sm font-semibold text-white tracking-wide">
+                  {playLabel}
+                </span>
+              )}
             </button>
           )}
         </div>
       )}
 
       {/* Subtle Bottom Cinema Control Bar — Zero YouTube Channel Branding */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="pointer-events-none">
-          <p className="text-sm sm:text-base font-semibold text-white leading-snug">{title}</p>
-          <p className="text-xs text-slate-300 hidden sm:block">
-            Ashwika Interlink (OPC) Pvt. Ltd. · Zen Entertainment
-          </p>
-        </div>
+      {hasStarted && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 sm:h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 z-20 p-2.5 sm:p-4 flex flex-wrap items-end justify-between gap-2.5">
+            {!compact ? (
+              <div className="pointer-events-none">
+                <p className="text-sm sm:text-base font-semibold text-white leading-snug">
+                  {title}
+                </p>
+                <p className="text-xs text-slate-300 hidden sm:block">{subtitleText}</p>
+              </div>
+            ) : (
+              <div />
+            )}
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (!isPlaying) setIframeLoaded(false);
-              setIsPlaying((prev) => !prev);
-            }}
-            aria-label={isPlaying ? 'Pause showreel' : 'Play showreel'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/75 backdrop-blur-md px-3 py-2 text-xs font-semibold text-white hover:bg-black/95 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>Play</span>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIframeLoaded(false);
-              setIsPlaying(true);
-              setIsMuted((prev) => !prev);
-            }}
-            aria-label={isMuted ? 'Unmute showreel' : 'Mute showreel'}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B93D8] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0B93D8]/90 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {isMuted ? (
-              <>
-                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Unmute</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sound On</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleTogglePlayPause}
+                aria-label={isPaused ? 'Play video' : 'Pause video'}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/75 backdrop-blur-md px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-white hover:bg-black/95 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {isPaused ? (
+                  <>
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    <span>Play</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleMute}
+                aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                style={{
+                  backgroundColor: accentColor,
+                  color: buttonTextColor,
+                }}
+              >
+                {isMuted ? (
+                  <>
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Unmute</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sound On</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -242,18 +367,13 @@ export function AshwikaTopShowreel({
 
   if (!active) return null;
 
-  const isBrandShowreel = active.id === 'vid-ashwika-showreel';
+  const isCleanBrandVideo = Boolean(active.hideChannelBranding);
   const embedUrl = getYouTubeEmbedUrl(active.videoUrl, shouldAutoplay);
 
   const handleSelect = (item: VideoReelItem) => {
     setActiveId(item.id);
-    if (isInstagramUrl(item.videoUrl)) {
-      setIsPlaying(false);
-      setShouldAutoplay(false);
-    } else {
-      setIsPlaying(true);
-      setShouldAutoplay(true);
-    }
+    setIsPlaying(true);
+    setShouldAutoplay(!isInstagramUrl(item.videoUrl));
   };
 
   return (
@@ -274,7 +394,7 @@ export function AshwikaTopShowreel({
           ) : active.badgeText ? (
             <span className="text-xs font-medium text-slate-300">{active.badgeText}</span>
           ) : null}
-          {!isBrandShowreel && (
+          {!isCleanBrandVideo && (
             <a
               href={active.videoUrl}
               target="_blank"
@@ -289,12 +409,13 @@ export function AshwikaTopShowreel({
       </div>
 
       {/* Main Widescreen Cinema Viewport */}
-      {isBrandShowreel ? (
+      {isCleanBrandVideo ? (
         <CleanShowreelPlayer
           videoUrl={active.videoUrl}
           title={active.title}
           poster={active.poster}
           accentColor={accentColor}
+          isLogoPoster={active.isLogoPoster}
         />
       ) : isPlaying && embedUrl ? (
         isInstagramUrl(active.videoUrl) ? (
@@ -385,7 +506,7 @@ export function AshwikaTopShowreel({
       )}
 
       {/* Showreel Chapter Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
         {ASHWIKA_SHOWREEL_VIDEOS.map((item, idx) => {
           const isActive = item.id === active.id;
           return (
@@ -420,10 +541,10 @@ interface PaaneriShowcaseSectionProps {
 
 /**
  * Dedicated Paaneri — Sarees & Bridal Wear section placed below on the homepage.
+ * Plays via CleanShowreelPlayer with zero YouTube channel branding or outbound YouTube link.
  */
 export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSectionProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const embedUrl = getYouTubeEmbedUrl(PAANERI_VIDEO_ITEM.videoUrl);
+  const playerControlRef = useRef<CleanPlayerHandle | null>(null);
 
   return (
     <section
@@ -483,24 +604,15 @@ export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSecti
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setIsPlaying(true)}
+                onClick={() => playerControlRef.current?.playWithSound()}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#E8B04A] px-5 py-3 text-sm font-semibold text-[#06060A] hover:bg-[#f2be5c] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>Play Paaneri Film</span>
+                <span>Play Paaneri Film with Sound</span>
               </button>
               <a
-                href={PAANERI_VIDEO_ITEM.videoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white hover:bg-white/10 transition-colors whitespace-nowrap"
-              >
-                <span>Watch on YouTube</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <a
                 href="#contact"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E8B04A] hover:text-white transition-colors whitespace-nowrap px-1"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white hover:bg-white/10 transition-colors whitespace-nowrap"
               >
                 <span>Promote Your Brand</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -508,43 +620,20 @@ export function PaaneriShowcaseSection({ title, subtitle }: PaaneriShowcaseSecti
             </div>
           </div>
 
-          {/* Right Playable Video Stage */}
+          {/* Right Playable Video Stage — Auto-plays live muted & unmutes synchronously, zero YouTube channel branding */}
           <div className="lg:col-span-7 flex flex-col">
             <div className="flex-1 rounded-2xl border border-white/12 bg-[#0D1020] p-4 flex flex-col justify-between gap-4">
-              {isPlaying && embedUrl ? (
-                <div className="relative w-full aspect-video rounded-xl bg-black overflow-hidden">
-                  <iframe
-                    src={embedUrl}
-                    title={PAANERI_VIDEO_ITEM.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying(true)}
-                  aria-label="Play Paaneri Sarees and Bridal Wear Video Showcase"
-                  className="group relative flex-1 min-h-[260px] w-full aspect-video rounded-xl bg-[#F7F8FA] border border-white/10 overflow-hidden flex items-center justify-center p-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8B04A]"
-                >
-                  <img
-                    src={assetUrl('/clients/paaneri.png')}
-                    alt="Paaneri — Sarees & Bridal Wear"
-                    referrerPolicy="no-referrer"
-                    className="max-h-40 w-auto max-w-full object-contain block"
-                  />
-                  <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-black/25 group-hover:bg-black/40 transition-colors">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E8B04A] text-[#06060A] shadow-2xl transition-transform group-hover:scale-105">
-                      <Play className="h-7 w-7 fill-current ml-0.5" aria-hidden="true" />
-                    </span>
-                    <span className="rounded-md bg-black/75 px-3 py-1 text-xs font-semibold text-white">
-                      Click to Watch Paaneri Showcase
-                    </span>
-                  </span>
-                </button>
-              )}
+              <CleanShowreelPlayer
+                videoUrl={PAANERI_VIDEO_ITEM.videoUrl}
+                title={PAANERI_VIDEO_ITEM.title}
+                subtitleText="Paaneri — Sarees & Bridal Wear · Ashwika Promotion"
+                poster={PAANERI_VIDEO_ITEM.poster}
+                accentColor="#E8B04A"
+                isLogoPoster
+                playLabel="Click to Watch Paaneri Showcase"
+                initialPlaying
+                controlRef={playerControlRef}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                 <div>
@@ -589,7 +678,17 @@ export function VideoHighlightGrid({
             key={video.id}
             className={`rounded-2xl border border-white/12 ${cardBgClass} p-3.5 space-y-3.5 flex flex-col hover:border-white/25 transition-colors`}
           >
-            {isPlaying && embedUrl ? (
+            {video.hideChannelBranding ? (
+              <CleanShowreelPlayer
+                videoUrl={video.videoUrl}
+                title={video.title}
+                poster={video.poster}
+                accentColor={accentColor}
+                isLogoPoster={video.isLogoPoster}
+                initialPlaying={false}
+                compact
+              />
+            ) : isPlaying && embedUrl ? (
               isInstagramUrl(video.videoUrl) ? (
                 <div className="relative w-full h-[460px] rounded-xl bg-white overflow-hidden">
                   <iframe
@@ -660,15 +759,17 @@ export function VideoHighlightGrid({
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 {video.subtitle}
               </p>
-              <a
-                href={video.videoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-[#38BDF8] hover:text-white transition-colors"
-              >
-                <span>Open on {getVideoPlatformLabel(video.videoUrl)}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              {!video.hideChannelBranding && (
+                <a
+                  href={video.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-[#38BDF8] hover:text-white transition-colors"
+                >
+                  <span>Open on {getVideoPlatformLabel(video.videoUrl)}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </article>
         );

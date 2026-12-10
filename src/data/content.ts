@@ -207,6 +207,7 @@ export interface VideoReelItem {
   clientId?: string;
   isLogoPoster?: boolean;
   badgeText?: string;
+  hideChannelBranding?: boolean;
 }
 
 /**
@@ -223,6 +224,7 @@ export const ASHWIKA_SHOWREEL_VIDEOS: VideoReelItem[] = [
     videoUrl: 'https://youtu.be/5G70uYXqFjc',
     poster: '/backdrops/studio-lens.png',
     badgeText: 'Ashwika Group',
+    hideChannelBranding: true,
   },
   {
     id: 'vid-sun-marathi',
@@ -244,20 +246,11 @@ export const ASHWIKA_SHOWREEL_VIDEOS: VideoReelItem[] = [
   },
   {
     id: 'vid-advait-theatre',
-    title: 'Albatya Galbatya — Advait Theatre',
-    subtitle: 'Iconic live Marathi stage production milestone with Advait Theatre.',
-    category: 'Managed Live Show',
-    videoUrl: 'https://www.youtube.com/watch?v=z57G2wuB1Wc',
-    poster: '/live-shows/albatya-galbatya.png',
-    clientId: 'advait-theatre',
-  },
-  {
-    id: 'vid-albatya-bal-natya',
     title: 'Albatya Galbatya — Marathi Bal Natya',
-    subtitle: 'Zee Marathi & Advait Theatre official Marathi Bal Natya stage promo.',
-    category: 'Marathi Bal Natya',
+    subtitle: 'Zee Marathi & Advait Theatre iconic live Marathi Bal Natya stage production.',
+    category: 'Managed Live Show',
     videoUrl: 'https://youtu.be/TciUbb-83oE?si=sWwFwRs2jSBwOynZ',
-    poster: '/live-shows/albatya-galbatya-bal-natya.jpg',
+    poster: '/live-shows/albatya-galbatya.png',
     clientId: 'advait-theatre',
   },
   {
@@ -271,10 +264,10 @@ export const ASHWIKA_SHOWREEL_VIDEOS: VideoReelItem[] = [
   },
   {
     id: 'vid-society-tea',
-    title: 'Society Tea — Official Masala Chai TVC',
-    subtitle: 'Promoted client brand film showcase for Society Tea.',
-    category: 'Client Brand Film',
-    videoUrl: 'https://www.youtube.com/watch?v=iE5RMrT4MWw',
+    title: 'Society Tea — Brand Campaign Reel',
+    subtitle: 'Promoted client Instagram reel showcase for Society Tea.',
+    category: 'Client Brand Reel',
+    videoUrl: 'https://www.instagram.com/reel/C_k21H5uXxe/?jplx=MTQyenJ3MmdpYnpi',
     poster: '/clients/society-tea.png',
     clientId: 'society-tea',
     isLogoPoster: true,
@@ -305,16 +298,17 @@ export const PAANERI_VIDEO_ITEM: VideoReelItem = {
   subtitle:
     'Promoted client heritage sarees & bridal wear video feature curated by Ashwika Group & Ashwika Promotion.',
   category: 'Client Showcase',
-  videoUrl: 'https://www.youtube.com/watch?v=7hqIkZY1ITg',
+  videoUrl: 'https://youtu.be/LPLpZ9Qjx08',
   poster: '/clients/paaneri.png',
   clientId: 'paaneri',
   isLogoPoster: true,
+  hideChannelBranding: true,
 };
 
 export const ALL_VIDEO_HIGHLIGHTS: VideoReelItem[] = [
-  ...ASHWIKA_SHOWREEL_VIDEOS.slice(1, 8),
+  ...ASHWIKA_SHOWREEL_VIDEOS.slice(1, 7),
   PAANERI_VIDEO_ITEM,
-  ASHWIKA_SHOWREEL_VIDEOS[8],
+  ASHWIKA_SHOWREEL_VIDEOS[7],
 ];
 
 export const AD_SHOWCASE = {
@@ -472,19 +466,10 @@ export const SHOWS_CATALOG: ShowItem[] = [
   },
   {
     id: 'live-albatya-galbatya',
-    title: 'Albatya Galbatya',
-    category: 'Managed Live Shows',
-    image: '/live-shows/albatya-galbatya.png',
-    note: 'Managed live theatrical production with Advait Theatre.',
-    clientIds: ['advait-theatre'],
-    videoUrl: 'https://www.youtube.com/watch?v=z57G2wuB1Wc',
-  },
-  {
-    id: 'live-albatya-bal-natya',
     title: 'Albatya Galbatya — Marathi Bal Natya (Zee Marathi)',
     category: 'Managed Live Shows',
-    image: '/live-shows/albatya-galbatya-bal-natya.jpg',
-    note: 'Marathi Bal Natya stage production presented with Zee Marathi and Advait Theatre.',
+    image: '/live-shows/albatya-galbatya.png',
+    note: 'Managed live Marathi Bal Natya theatrical production presented with Zee Marathi and Advait Theatre.',
     clientIds: ['advait-theatre'],
     videoUrl: 'https://youtu.be/TciUbb-83oE?si=sWwFwRs2jSBwOynZ',
   },
